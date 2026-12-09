@@ -32,6 +32,7 @@ pg=$((base + 3))
 pgadmin=$((base + 4))
 smtp=$((base + 5))
 mail=$((base + 6))
+s3=$((base + 7))
 
 header="# Made by ports.sh. Do not edit: the next run writes it again."
 
@@ -47,10 +48,13 @@ PG_PORT=$pg
 PGADMIN_PORT=$pgadmin
 SMTP_PORT=$smtp
 MAIL_PORT=$mail
+S3_PORT=$s3
 
 BETTER_AUTH_URL=http://localhost:$api
 CLIENT_ORIGIN=http://localhost:$web
 DATABASE_URL=postgresql://template:template@localhost:$pg/template
+BUCKET_ENDPOINT=http://localhost:$s3
+BUCKET_URL=http://localhost:$s3/template-local
 EOF
 
 cat > "$ROOT/apps/mobile/.env.development.local" <<EOF
