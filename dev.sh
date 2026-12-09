@@ -30,7 +30,7 @@ step "Ports"
 "$ROOT/ports.sh" || die "could not write .env.ports"
 # shellcheck source=/dev/null
 . "$ROOT/.env.ports"
-info "block $WEB_PORT-$MAIL_PORT"
+info "block $WEB_PORT-$S3_PORT"
 SESSION="${TEMPLATE_SESSION:-$COMPOSE_PROJECT_NAME}"
 
 # A session target needs both the '=' and the trailing ':'. Bare -t
@@ -103,6 +103,7 @@ info "metro     http://localhost:$RCT_METRO_PORT"
 info "postgres  localhost:$PG_PORT"
 info "pgadmin   http://localhost:$PGADMIN_PORT"
 info "mailpit   http://localhost:$MAIL_PORT"
+info "s3        http://localhost:$S3_PORT"
 
 step "Ready"
 info "running detached in session '$SESSION'"
