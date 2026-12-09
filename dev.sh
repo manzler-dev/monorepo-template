@@ -9,9 +9,8 @@
 
 set -uo pipefail
 
-SESSION="${TEMPLATE_SESSION:-template}"
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-COMPOSE="$ROOT/docker/docker-compose.yml"
+COMPOSE=(docker compose --env-file "$ROOT/.env.ports" -f "$ROOT/docker/docker-compose.yml")
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 info() { printf '  %s\n' "$*"; }
@@ -27,6 +26,13 @@ jump_hint() {
 
 command -v tmux >/dev/null || die "tmux not found"
 
+step "Ports"
+"$ROOT/ports.sh" || die "could not write .env.ports"
+# shellcheck source=/dev/null
+. "$ROOT/.env.ports"
+info "block $WEB_PORT-$MAIL_PORT"
+SESSION="${TEMPLATE_SESSION:-$COMPOSE_PROJECT_NAME}"
+
 # A session target needs both the '=' and the trailing ':'. Bare -t
 # prefix-matches, and '=' alone can lose to a window of the same name.
 if tmux has-session -t "=$SESSION:" 2>/dev/null; then
@@ -35,13 +41,42 @@ if tmux has-session -t "=$SESSION:" 2>/dev/null; then
   exit 0
 fi
 
+MAIN=$(dirname "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)")
+if [ "$MAIN" != "$ROOT" ]; then
+  step "Env files"
+  # Keep a file that the worktree already has. ports.sh makes the generated
+  # files.
+  while IFS= read -r src; do
+    rel="${src#"$MAIN"/}"
+    [ -e "$ROOT/$rel" ] && continue
+    cp "$src" "$ROOT/$rel" || die "could not copy $rel"
+    info "copied $rel"
+  done < <(find "$MAIN" \( -name node_modules -o -name .git -o -path "$MAIN/.claude" \) -prune -o -type f \
+    -name '.env*' ! -name .env.example ! -name .env.ports \
+    ! -name .env.development.local -print)
+fi
+
+if [ ! -e "$ROOT/node_modules/.modules.yaml" ] \
+  || [ "$ROOT/pnpm-lock.yaml" -nt "$ROOT/node_modules/.modules.yaml" ]; then
+  step "Dependencies"
+  (cd "$ROOT" && pnpm install --frozen-lockfile) || die "pnpm install failed"
+fi
+
 step "Containers"
 docker info >/dev/null 2>&1 || die "Docker is not responding"
 # --wait blocks until the database healthcheck passes, so the api never starts
 # against a database that does not accept connections yet.
-docker compose -f "$COMPOSE" up --wait --wait-timeout 120 -d \
-  || die "containers did not come up — check 'docker compose -f $COMPOSE ps'"
+"${COMPOSE[@]}" up --wait --wait-timeout 120 -d \
+  || die "containers did not come up — check '${COMPOSE[*]} ps'"
 info "database healthy"
+
+# A new worktree starts with an empty database, and the api stops at startup
+# without its tables. A new project has no migrations yet.
+if [ -d "$ROOT/packages/api/drizzle" ]; then
+  step "Migrations"
+  (cd "$ROOT/packages/api" && pnpm exec drizzle-kit migrate) \
+    || die "migrations failed"
+fi
 
 step "Session"
 tmux new-session -d -s "$SESSION" -c "$ROOT" -n backend \
@@ -57,13 +92,17 @@ tmux select-layout -t "=$SESSION:frontend" even-horizontal
 
 # send-keys rather than a pane command, so each server runs in a real
 # interactive shell and keeps the PATH you normally develop with.
-tmux send-keys -t "$p_docker" "docker compose -f docker/docker-compose.yml logs -f" Enter
+tmux send-keys -t "$p_docker" "${COMPOSE[*]} logs -f" Enter
 tmux send-keys -t "$p_api"    "pnpm dev" Enter
 tmux send-keys -t "$p_web"    "pnpm dev" Enter
 tmux send-keys -t "$p_mobile" "pnpm dev" Enter
 
-info "backend:  docker logs | api      :4000"
-info "frontend: web   :3000 | mobile   :8081"
+info "web       http://localhost:$WEB_PORT"
+info "api       http://localhost:$PORT"
+info "metro     http://localhost:$RCT_METRO_PORT"
+info "postgres  localhost:$PG_PORT"
+info "pgadmin   http://localhost:$PGADMIN_PORT"
+info "mailpit   http://localhost:$MAIL_PORT"
 
 step "Ready"
 info "running detached in session '$SESSION'"

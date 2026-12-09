@@ -3,14 +3,17 @@
 #
 # Usage:
 #   pnpm down              # graceful stop
-#   pnpm down -- --purge   # also delete volumes (wipes the database)
+#   pnpm down -- --purge   # also delete volumes and docker/.local (wipes all data)
 
 set -uo pipefail
 
-SESSION="${TEMPLATE_SESSION:-template}"
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-COMPOSE="$ROOT/docker/docker-compose.yml"
-PORTS=(4000 3000 8081 5432 15433 1025 8025)
+"$ROOT/ports.sh" || exit 1
+# shellcheck source=/dev/null
+. "$ROOT/.env.ports"
+SESSION="${TEMPLATE_SESSION:-$COMPOSE_PROJECT_NAME}"
+COMPOSE="docker compose --env-file '$ROOT/.env.ports' -f '$ROOT/docker/docker-compose.yml'"
+PORTS=("$WEB_PORT" "$PORT" "$RCT_METRO_PORT" "$PG_PORT" "$PGADMIN_PORT" "$SMTP_PORT" "$MAIL_PORT")
 PURGE=0
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
@@ -52,7 +55,7 @@ if tmux has-session -t "=$SESSION:" 2>/dev/null; then
   # Wait for the watchers to release their ports before taking the database
   # away, so tsx and vite exit cleanly instead of on a dropped connection.
   for _ in $(seq 1 10); do
-    port_busy 4000 || port_busy 3000 || port_busy 8081 || break
+    port_busy "$PORT" || port_busy "$WEB_PORT" || port_busy "$RCT_METRO_PORT" || break
     sleep 1
   done
 else
@@ -64,9 +67,15 @@ step "Stopping containers"
 if docker info >/dev/null 2>&1; then
   if [ "$PURGE" = 1 ]; then
     warn "--purge: this DELETES volumes — the database will be wiped"
-    with_timeout 120 "docker compose -f '$COMPOSE' down --remove-orphans --volumes"
+    # The services keep their data in bind mounts, which --volumes does not remove.
+    if with_timeout 120 "$COMPOSE down --remove-orphans --volumes"; then
+      rm -rf "$ROOT/docker/.local"
+      info "removed docker/.local"
+    else
+      warn "compose down failed — docker/.local left alone"
+    fi
   else
-    with_timeout 120 "docker compose -f '$COMPOSE' down --remove-orphans"
+    with_timeout 120 "$COMPOSE down --remove-orphans"
   fi
   info "compose project down"
 else
