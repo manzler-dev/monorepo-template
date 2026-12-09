@@ -17,7 +17,22 @@ permissions:
   packages: write
 
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    environment: production
+    outputs:
+      present: ${{ steps.check.outputs.present }}
+    steps:
+      - id: check
+        env:
+          PRESENT: ${{ secrets.FLY_API_TOKEN != '' && secrets.DATABASE_URL != '' }}
+        run: |
+          echo "present=$PRESENT" >> "$GITHUB_OUTPUT"
+          [ "$PRESENT" = true ] || echo "::notice::Set the FLY_API_TOKEN and DATABASE_URL secrets to deploy. Skipping."
+
   deploy:
+    needs: secrets
+    if: needs.secrets.outputs.present == 'true'
     runs-on: ubuntu-latest
     environment: production
     steps:
