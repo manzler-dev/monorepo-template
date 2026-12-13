@@ -85,11 +85,9 @@ Things that can't be inherited from the template — do these once per project:
       `apple-touch-icon.png` in `apps/web/public` from the new icon.
 - [ ] **Fly.io**: `app` in `packages/api/fly.toml` must be an app that exists
       (`fly apps create <name>`), then set the `FLY_API_TOKEN` and
-      `DATABASE_URL` GitHub secrets.
-- [ ] **Vercel**: set the project's Root Directory to `apps/web` (the deploy
-      uploads the whole repo so the pnpm workspace resolves), then set
-      `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` GitHub secrets for
-      the web deploy, and `EXPO_TOKEN` for mobile OTA.
+      `DATABASE_URL` GitHub secrets. The API deploy skips until both are set.
+- [ ] **Expo OTA**: set the `EXPO_TOKEN` GitHub secret. The mobile deploy
+      skips until it is set.
 - [ ] **S3**: create a bucket and fill in the `BUCKET_*` env vars, or delete
       `packages/api/src/lib/s3.ts` and the `files` router if you don't need
       uploads.

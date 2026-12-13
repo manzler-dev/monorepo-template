@@ -19,7 +19,22 @@ permissions:
   contents: read
 
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    environment: production
+    outputs:
+      present: ${{ steps.check.outputs.present }}
+    steps:
+      - id: check
+        env:
+          PRESENT: ${{ secrets.EXPO_TOKEN != '' }}
+        run: |
+          echo "present=$PRESENT" >> "$GITHUB_OUTPUT"
+          [ "$PRESENT" = true ] || echo "::notice::Set the EXPO_TOKEN secret to deploy. Skipping."
+
   deploy:
+    needs: secrets
+    if: needs.secrets.outputs.present == 'true'
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -42,4 +57,4 @@ jobs:
 
       - name: Publish OTA update
         working-directory: apps/mobile
-        run: eas update --branch production --message "${{ inputs.message || github.ref_name }}" --non-interactive
+        run: eas update --branch production --environment production --message "${{ inputs.message || github.ref_name }}" --non-interactive
