@@ -30,7 +30,10 @@ docker/         Local Postgres, pgAdmin, Mailpit and S3 mock
 - **File uploads** — `files.createUpload` / `files.confirmUpload` hand out
   presigned S3 URLs so clients upload straight to the bucket.
 - **Crash reporting** — the mobile app sends errors to Sentry when
-  `EXPO_PUBLIC_SENTRY_DSN` is set, and release builds upload source maps.
+  `EXPO_PUBLIC_SENTRY_DSN` is set, and release builds upload source maps. The
+  API sends server errors to Sentry when `SENTRY_DSN` is set.
+- **Health check** — `GET /health` on the API answers 200 only when the
+  database answers. Fly takes a machine out of service when it fails.
 - **Store listings** — fastlane uploads the App Store and Play Store text and
   screenshots from `apps/mobile/fastlane`; see [Store listing](#store-listing).
 
@@ -78,6 +81,12 @@ Things that can't be inherited from the template — do these once per project:
 - [ ] **Sentry**: create a React Native project, set `EXPO_PUBLIC_SENTRY_DSN`,
       and set `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` in the EAS
       environment (and in `apps/mobile/.env` for local release builds).
+      Create a Node project for the API and set its DSN with
+      `fly secrets set SENTRY_DSN=...`. Add an alert rule in each project that
+      sends new issues to your phone.
+- [ ] **Uptime monitor**: point an external uptime monitor (e.g. Better Stack
+      or UptimeRobot) at `https://<your-api-host>/health`, and let it alert
+      your phone.
 - [ ] **Store listing**: replace the placeholder text in
       `apps/mobile/fastlane/metadata`, set the GitHub secrets in
       [Store listing](#store-listing), and adapt `.maestro/screenshots.yaml` to
