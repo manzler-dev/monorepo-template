@@ -8,7 +8,7 @@ apps/mobile     Expo Router app — email OTP auth, push notifications
 apps/web        TanStack Start (Vite) app — shadcn/Tailwind v4
 packages/api    Fastify + tRPC + better-auth + Drizzle (Postgres)
 packages/shared Types/schemas shared between the API and the clients
-docker/         Local Postgres, pgAdmin and Mailpit
+docker/         Local Postgres, pgAdmin, Mailpit and S3 mock
 ```
 
 ## What's wired up
@@ -42,18 +42,19 @@ docker/         Local Postgres, pgAdmin and Mailpit
    - `cp packages/api/.env.example packages/api/.env` — generate
      `BETTER_AUTH_SECRET` with `openssl rand -base64 32`
    - `cp apps/mobile/.env.example apps/mobile/.env`
-3. Install `devports` from the dotfiles, then `pnpm start` — Postgres, pgAdmin
-   and Mailpit. `ports.sh` gives this checkout a fixed block of ports and
-   writes them to `.env.ports`; the apps read the addresses from there. A git
-   worktree gets its own block, compose project and tmux session.
+3. Install `devports` from the dotfiles, then `pnpm start` — Postgres,
+   pgAdmin, Mailpit and the S3 mock. `ports.sh` gives this checkout a fixed
+   block of ports and writes them to `.env.ports`; the apps read the
+   addresses from there. A git worktree gets its own block, compose project
+   and tmux session.
 4. Create the first migration, then apply it:
    `pnpm --filter @template/api exec drizzle-kit generate` and
    `pnpm --filter @template/api exec drizzle-kit migrate`
 5. `pnpm dev` — starts docker, API, mobile and web in a detached `template`
    tmux session and shows the URL of each service; `pnpm down` stops
-   everything (`pnpm down -- --purge` also wipes the database). In a new
-   worktree, `pnpm dev` also copies the env files, installs dependencies and
-   applies the migrations.
+   everything (`pnpm down -- --purge` also wipes the database and uploaded
+   files). In a new worktree, `pnpm dev` also copies the env files, installs
+   dependencies and applies the migrations.
 
 Sign-in codes land in Mailpit; `pnpm dev` shows its URL.
 
@@ -93,9 +94,10 @@ Things that can't be inherited from the template — do these once per project:
       `DATABASE_URL` GitHub secrets. The API deploy skips until both are set.
 - [ ] **Expo OTA**: set the `EXPO_TOKEN` GitHub secret. The mobile deploy
       skips until it is set.
-- [ ] **S3**: create a bucket and fill in the `BUCKET_*` env vars, or delete
-      `packages/api/src/lib/s3.ts` and the `files` router if you don't need
-      uploads.
+- [ ] **S3**: locally, uploads go to the S3 mock container. For production,
+      create a bucket and set the `BUCKET_*` env vars (leave `BUCKET_ENDPOINT`
+      unset for AWS), or delete `packages/api/src/lib/s3.ts` and the `files`
+      router if you don't need uploads.
 
 ## Store listing
 

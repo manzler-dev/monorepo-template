@@ -13,7 +13,7 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 . "$ROOT/.env.ports"
 SESSION="${TEMPLATE_SESSION:-$COMPOSE_PROJECT_NAME}"
 COMPOSE="docker compose --env-file '$ROOT/.env.ports' -f '$ROOT/docker/docker-compose.yml'"
-PORTS=("$WEB_PORT" "$PORT" "$RCT_METRO_PORT" "$PG_PORT" "$PGADMIN_PORT" "$SMTP_PORT" "$MAIL_PORT")
+PORTS=("$WEB_PORT" "$PORT" "$RCT_METRO_PORT" "$PG_PORT" "$PGADMIN_PORT" "$SMTP_PORT" "$MAIL_PORT" "$S3_PORT")
 PURGE=0
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
