@@ -42,15 +42,20 @@ docker/         Local Postgres, pgAdmin and Mailpit
    - `cp packages/api/.env.example packages/api/.env` — generate
      `BETTER_AUTH_SECRET` with `openssl rand -base64 32`
    - `cp apps/mobile/.env.example apps/mobile/.env`
-3. `pnpm start` — Postgres (5432), pgAdmin (15433), Mailpit (8025)
+3. Install `devports` from the dotfiles, then `pnpm start` — Postgres, pgAdmin
+   and Mailpit. `ports.sh` gives this checkout a fixed block of ports and
+   writes them to `.env.ports`; the apps read the addresses from there. A git
+   worktree gets its own block, compose project and tmux session.
 4. Create the first migration, then apply it:
    `pnpm --filter @template/api exec drizzle-kit generate` and
    `pnpm --filter @template/api exec drizzle-kit migrate`
 5. `pnpm dev` — starts docker, API, mobile and web in a detached `template`
-   tmux session; `pnpm down` stops everything (`pnpm down -- --purge` also
-   wipes the database volumes)
+   tmux session and shows the URL of each service; `pnpm down` stops
+   everything (`pnpm down -- --purge` also wipes the database). In a new
+   worktree, `pnpm dev` also copies the env files, installs dependencies and
+   applies the migrations.
 
-Sign-in codes land in Mailpit at http://localhost:8025.
+Sign-in codes land in Mailpit; `pnpm dev` shows its URL.
 
 ## Per-project setup checklist
 

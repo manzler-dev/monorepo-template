@@ -2,8 +2,8 @@
   "name": "template",
   "version": "1.0.0",
   "scripts": {
-    "start": "docker compose -f docker/docker-compose.yml up",
-    "stop": "docker compose -f docker/docker-compose.yml down",
+    "start": "./ports.sh && docker compose --env-file .env.ports -f docker/docker-compose.yml up",
+    "stop": "./ports.sh && docker compose --env-file .env.ports -f docker/docker-compose.yml down",
     "prepare": "husky",
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
