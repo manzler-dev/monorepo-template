@@ -1,4 +1,4 @@
-FROM node:20-slim AS base
+FROM node:22-slim AS base
 WORKDIR /app
 RUN corepack enable
 
@@ -16,7 +16,7 @@ COPY . .
 RUN pnpm --filter api build
 RUN pnpm --filter api deploy --prod --legacy /prod/api
 
-FROM node:20-slim AS runtime
+FROM node:22-slim AS runtime
 WORKDIR /app
 COPY --from=build /prod/api .
 EXPOSE 8080

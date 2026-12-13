@@ -7,3 +7,4 @@ pnpm-lock.yaml
 
 # generated
 apps/web/src/routeTree.gen.ts
+apps/mobile/src/uniwind-types.d.ts
