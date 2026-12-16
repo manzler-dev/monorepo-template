@@ -1,3 +1,5 @@
+import "./lib/sentry";
+import * as Sentry from "@sentry/node";
 import fastify from "fastify";
 import {
   serializerCompiler,
@@ -5,6 +7,7 @@ import {
 } from "fastify-type-provider-zod";
 import fastifyCors from "@fastify/cors";
 import { authRoutes } from "./routes/auth";
+import { healthRoutes } from "./routes/health";
 import { env } from "./env";
 import {
   fastifyTRPCPlugin,
@@ -33,13 +36,18 @@ server.register(fastifyTRPCPlugin, {
     router: appRouter,
     createContext,
     onError({ path, error }) {
-      // report to error monitoring
       console.error(`Error in tRPC handler on path '${path}':`, error);
+      if (error.code === "INTERNAL_SERVER_ERROR") {
+        Sentry.captureException(error.cause ?? error, { tags: { path } });
+      }
     },
   } satisfies FastifyTRPCPluginOptions<AppRouter>["trpcOptions"],
 });
 
 server.register(authRoutes);
+server.register(healthRoutes);
+
+Sentry.setupFastifyErrorHandler(server);
 
 server.listen({ port: env.PORT, host: "0.0.0.0" }, (err, address) => {
   if (err) {

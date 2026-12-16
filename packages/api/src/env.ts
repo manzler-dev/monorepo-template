@@ -8,6 +8,8 @@ export const envSchema = z.object({
   DATABASE_URL: z.string(),
   PORT: z.coerce.number(),
   CLIENT_ORIGIN: z.string(),
+  // Leave unset to send no events, e.g. in local development.
+  SENTRY_DSN: z.string().optional(),
 
   BUCKET_REGION: z.string(),
   BUCKET_ACCESS_KEY_ID: z.string(),

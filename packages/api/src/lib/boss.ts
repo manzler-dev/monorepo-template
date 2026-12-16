@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/node";
 import { PgBoss } from "pg-boss";
 import { env } from "../env";
 import { z } from "zod";
@@ -11,6 +12,12 @@ import { eq } from "drizzle-orm";
 import { expo, buildPushMessage, getTicketOutcome } from "./expo";
 
 export const boss = new PgBoss(env.DATABASE_URL);
+// Node stops the process on an "error" event that has no listener. Workers try
+// again at the next poll.
+boss.on("error", (err) => {
+  console.error("pg-boss error:", err);
+  Sentry.captureException(err);
+});
 await boss.start();
 await boss.createQueue("notify.mobile", {
   retryLimit: 5,
