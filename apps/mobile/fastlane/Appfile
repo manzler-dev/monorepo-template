@@ -1,2 +1,2 @@
-app_identifier("com.sigh10.template")
-package_name("com.sigh10.template")
+app_identifier("dev.manzler.template")
+package_name("dev.manzler.template")

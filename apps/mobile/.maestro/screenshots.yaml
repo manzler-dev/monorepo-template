@@ -3,7 +3,7 @@
 # MAESTRO_REVIEW_EMAIL and MAESTRO_REVIEW_OTP, and file the images for upload.
 # Each takeScreenshot name is the image's file name, and sets its store order.
 # Replace the home screen step with the screens your app shows in its listing.
-appId: com.sigh10.template
+appId: dev.manzler.template
 name: Store screenshots
 ---
 # clearState keeps the iOS Keychain, where the app stores the session.

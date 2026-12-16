@@ -9,7 +9,7 @@ export const authClient = createAuthClient({
   plugins: [
     emailOTPClient(),
     expoClient({
-      scheme: "com.sigh10.template",
+      scheme: "dev.manzler.template",
       storagePrefix: "template",
       storage: SecureStore,
     }),

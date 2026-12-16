@@ -17,12 +17,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   owner: "sigh10",
   orientation: "portrait",
   icon: "../../packages/shared/assets/images/icon.png",
-  scheme: "com.sigh10.template",
+  scheme: "dev.manzler.template",
   userInterfaceStyle: "automatic",
   platforms: ["ios", "android"],
   ios: {
     supportsTablet: false,
-    bundleIdentifier: "com.sigh10.template",
+    bundleIdentifier: "dev.manzler.template",
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
     },
@@ -38,7 +38,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         "../../packages/shared/assets/images/android-icon-monochrome.png",
     },
     predictiveBackGestureEnabled: false,
-    package: "com.sigh10.template",
+    package: "dev.manzler.template",
     versionCode: androidVersionCode,
     // Android push delivery needs an FCM config: add google-services.json here
     // and re-enable this line.
