@@ -62,7 +62,7 @@ export const auth = betterAuth({
       },
     }),
   ],
-  trustedOrigins: ["com.sigh10.template://"],
+  trustedOrigins: ["dev.manzler.template://"],
   advanced: {
     database: {
       generateId: "uuid",
